@@ -1,1200 +1,1318 @@
-<!DOCTYPE html>
-<html lang="tr" class="dark">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vibe Pomodoro & Daily Task Tracker</title>
-  
-  <!-- Inter Font -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
-
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            vibe: {
-              bg: '#09090b',
-              card: '#18181b',
-              surface: 'rgba(24, 24, 27, 0.75)',
-              border: '#27272a',
-              blue: '#3b82f6',
-              emerald: '#10b981',
-              purple: '#8b5cf6',
-              amber: '#f59e0b',
-              rose: '#f43f5e',
-            }
-          },
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          boxShadow: {
-            'glow-blue': '0 0 25px -5px rgba(59, 130, 246, 0.35)',
-            'glow-emerald': '0 0 25px -5px rgba(16, 185, 129, 0.35)',
-            'glow-purple': '0 0 25px -5px rgba(139, 92, 246, 0.35)',
-          }
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Vibe Pomodoro</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #161817;
+        --ink: #f7f7f2;
+        --muted: #a4aaa7;
+        --line: #343835;
+        --surface: #222523;
+        --accent: #60e5b0;
+        --on: #10251b;
+      }
+      :root.light {
+        color-scheme: light;
+        --bg: #f7f7f2;
+        --ink: #161817;
+        --muted: #606763;
+        --line: #d8dbd6;
+        --surface: #eaede8;
+        --accent: #007653;
+        --on: white;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: auto;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          15px/1.45 -apple-system,
+          BlinkMacSystemFont,
+          "Helvetica Neue",
+          Arial,
+          sans-serif;
+        max-width: 1320px;
+        padding: 0 5%;
+      }
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+        border: none;
+        background: none;
+        min-width: 0;
+      }
+      button,
+      header,
+      nav,
+      .row,
+      form,
+      li,
+      .controls,
+      .brand {
+        display: flex;
+        align-items: center;
+      }
+      button {
+        cursor: pointer;
+        justify-content: center;
+        gap: 9px;
+        color: var(--muted);
+        font-size: 14px;
+        font-weight: 500;
+        min-height: 42px;
+        padding: 0 11px;
+        border-radius: 30px;
+        transition:
+          background 0.18s,
+          color 0.18s,
+          transform 0.18s;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      button:hover {
+        color: var(--ink);
+        background: var(--surface);
+      }
+      button:active {
+        transform: scale(0.96);
+      }
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      svg {
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      header,
+      .row {
+        justify-content: space-between;
+      }
+      header {
+        height: 94px;
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        font-size: 30px;
+        letter-spacing: -1.7px;
+        font-weight: 700;
+        gap: 10px;
+      }
+      .brand svg {
+        width: 36px;
+        height: 36px;
+        color: var(--accent);
+        stroke-width: 3.7;
+      }
+      nav {
+        gap: 6px;
+      }
+      main {
+        max-width: 1070px;
+        margin: clamp(48px, 8vh, 100px) auto;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 9%;
+        align-items: start;
+      }
+      .timer {
+        text-align: center;
+        min-width: 0;
+      }
+      .modes {
+        display: inline-flex;
+        background: var(--surface);
+        border-radius: 30px;
+        padding: 4px;
+      }
+      .modes button {
+        padding: 0 19px;
+        min-height: 38px;
+      }
+      .modes [aria-pressed="true"] {
+        background: var(--bg);
+        color: var(--ink);
+        box-shadow: 0 1px 4px #0002;
+      }
+      .dial {
+        position: relative;
+        margin: 32px auto;
+        width: min(95%, 424px, 52vh);
+        aspect-ratio: 1;
+        container-type: inline-size;
+        display: grid;
+        place-content: center;
+      }
+      .dial svg {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        inset: 0;
+        color: var(--accent);
+        stroke-linecap: butt;
+      }
+      #timerDisplay {
+        font-size: 24cqw;
+        font-weight: 500;
+        letter-spacing: -0.038em;
+        line-height: 1.15;
+        font-variant-numeric: tabular-nums;
+        padding-right: 0.038em;
+      }
+      #activeTaskTitle,
+      #round {
+        position: absolute;
+        left: 16%;
+        width: 68%;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        font-size: clamp(13px, 3.7cqw, 16px);
+      }
+      #activeTaskTitle {
+        top: 26%;
+        color: var(--accent);
+        font-weight: 500;
+      }
+      #round {
+        bottom: 25%;
+        color: var(--muted);
+      }
+      .controls {
+        justify-content: center;
+        gap: 18px;
+      }
+      .controls button {
+        height: 52px;
+        width: 52px;
+        border: 1px solid var(--line);
+      }
+      #toggleTimerBtn,
+      form button {
+        background: var(--accent);
+        color: var(--on);
+        border: none;
+        font-weight: 600;
+      }
+      #toggleTimerBtn {
+        width: 166px;
+        height: 56px;
+        font-size: 17px;
+      }
+      #toggleTimerBtn:hover,
+      form button:hover {
+        filter: brightness(1.08);
+      }
+      #toggleIcon {
+        fill: currentColor;
+        stroke: none;
+      }
+      .tasks {
+        padding-top: 14px;
+        min-width: 0;
+      }
+      h1,
+      h2 {
+        margin: 0;
+        font-size: 31px;
+        font-weight: 600;
+        letter-spacing: -1.2px;
+      }
+      #taskProgressBadge {
+        font-size: 16px;
+        color: var(--muted);
+      }
+      form {
+        margin: 25px 0 15px;
+        padding: 8px 9px 8px 18px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        gap: 8px;
+      }
+      input {
+        flex: 1;
+        font-size: 16px;
+        outline: none !important;
+      }
+      input::placeholder {
+        color: var(--muted);
+      }
+      form:focus-within {
+        border-color: var(--accent);
+      }
+      form button {
+        min-height: 38px;
+        width: 38px;
+        padding: 0;
+        border-radius: 10px;
+      }
+      .filters {
+        display: flex;
+        gap: 26px;
+        border-bottom: 1px solid var(--line);
+      }
+      .filters button {
+        padding: 0;
+        min-height: 48px;
+        border-radius: 0;
+        border-bottom: 2px solid transparent;
+      }
+      .filters button:hover {
+        background: none;
+      }
+      .filters [aria-pressed="true"] {
+        color: var(--ink);
+        border-color: var(--accent);
+      }
+      ul {
+        margin: 0;
+        padding: 0;
+      }
+      li {
+        min-height: 70px;
+        border-bottom: 1px solid var(--line);
+        padding: 8px 0;
+        gap: 2px;
+      }
+      li button {
+        padding: 0;
+        width: 38px;
+        flex: none;
+      }
+      li svg {
+        width: 18px;
+      }
+      li span {
+        flex: 1;
+        overflow-wrap: anywhere;
+        margin: 0 6px;
+      }
+      li small {
+        color: var(--muted);
+      }
+      li [aria-pressed="true"] {
+        color: var(--accent);
+      }
+      li [data-action="toggle"] {
+        margin-left: -8px;
+      }
+      li [data-action="toggle"] svg {
+        width: 22px;
+        height: 22px;
+      }
+      li [aria-pressed="true"] + span {
+        text-decoration: line-through;
+        color: var(--muted);
+      }
+      .foot {
+        margin-top: 10px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .foot button {
+        font-size: 13px;
+        margin-right: -10px;
+      }
+      [hidden] {
+        display: none;
+      }
+      dialog {
+        background: var(--bg);
+        color: var(--ink);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        width: min(420px, 92%);
+        padding: 24px;
+      }
+      dialog::backdrop {
+        background: #0008;
+        backdrop-filter: blur(5px);
+      }
+      dialog[open] {
+        animation: appear 0.18s ease-out;
+      }
+      dialog .row {
+        min-height: 60px;
+      }
+      dialog .row + .row {
+        border-top: 1px solid var(--line);
+      }
+      dialog button {
+        color: var(--accent);
+      }
+      dialog p,
+      dialog > button {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      #toastContainer {
+        position: fixed;
+        bottom: 18px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--ink);
+        color: var(--bg);
+        padding: 12px 22px;
+        border-radius: 16px;
+        width: max-content;
+        max-width: 90%;
+        overflow-wrap: anywhere;
+        pointer-events: none;
+      }
+      #toastContainer:empty {
+        display: none;
+      }
+      @keyframes appear {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
         }
       }
-    };
-  </script>
-
-  <!-- Lucide Icons CDN -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-
-  <style>
-    /* Custom Scrollbar */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #09090b;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #27272a;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #3f3f46;
-    }
-
-    /* Ambient dynamic glow */
-    .ambient-glow {
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      width: 600px;
-      height: 600px;
-      border-radius: 50%;
-      pointer-events: none;
-      z-index: 0;
-      opacity: 0.15;
-      filter: blur(120px);
-      transition: background-color 1s ease, transform 1s ease;
-    }
-
-    /* SVG Progress Ring Transitions */
-    .progress-ring-circle {
-      transition: stroke-dashoffset 0.35s ease, stroke 0.5s ease;
-      transform: rotate(-90deg);
-      transform-origin: 50% 50%;
-    }
-
-    /* Toast animation */
-    @keyframes toastIn {
-      from {
-        opacity: 0;
-        transform: translateY(12px) scale(0.96);
+      @media (max-width: 960px) {
+        main {
+          grid-template-columns: 100%;
+          max-width: 530px;
+          gap: 56px;
+          margin: 36px auto;
+        }
+        .tasks {
+          padding: 0;
+        }
+        .dial {
+          width: min(91%, 390px);
+        }
       }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
+      @media (max-width: 600px) {
+        header {
+          height: 72px;
+        }
+        nav {
+          gap: 0;
+        }
+        nav span {
+          display: none;
+        }
+        .brand {
+          font-size: 26px;
+        }
+        .brand svg {
+          width: 31px;
+        }
+        main {
+          margin: 26px auto;
+          gap: 42px;
+        }
+        .dial {
+          margin: 22px auto;
+        }
+        .modes button {
+          padding: 0 3.4vw;
+          font-size: 13px;
+        }
+        .controls {
+          gap: 12px;
+        }
+        .controls button {
+          width: 46px;
+          height: 46px;
+        }
+        #toggleTimerBtn {
+          height: 50px;
+          width: 145px;
+        }
+        h1,
+        h2 {
+          font-size: 26px;
+        }
+        form {
+          margin: 16px 0 6px;
+        }
+        li {
+          min-height: 62px;
+        }
       }
-    }
-    .toast-animate {
-      animation: toastIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-  </style>
-</head>
-<body class="bg-vibe-bg text-zinc-100 min-h-screen font-sans selection:bg-blue-500/30 selection:text-blue-200 antialiased relative overflow-x-hidden">
-
-  <!-- Ambient Backdrop Glow -->
-  <div id="ambientBackdrop" class="ambient-glow bg-blue-600"></div>
-
-  <!-- Toast Notification Stack -->
-  <div id="toastContainer" class="fixed top-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
-
-  <div class="relative z-10 flex flex-col min-h-screen justify-between max-w-6xl mx-auto px-4 sm:px-6 py-6 md:py-8">
-
-    <!-- Top Navigation Header -->
-    <header class="flex items-center justify-between border-b border-vibe-border/60 pb-5 mb-8 backdrop-blur-md">
-      <div class="flex items-center gap-3">
-        <div id="brandBadge" class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center shadow-lg shadow-blue-500/20 text-white transition-all duration-300">
-          <i data-lucide="zap" class="w-5 h-5"></i>
-        </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-xl font-bold tracking-tight text-white">Vibe Pomodoro</h1>
-            <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-zinc-800 border border-zinc-700/60 text-zinc-300">v1.0</span>
-          </div>
-          <p class="text-xs text-zinc-400">Akışta Kal & Günlük Görevlerini Yönet</p>
-        </div>
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 36 36" aria-hidden="true">
+          <path d="M3 16v4m7-10v16m7-22v28m7-20v12m7-9v6" /></svg
+        >Vibe
       </div>
-
-      <!-- Quick Control Action Icons -->
-      <div class="flex items-center gap-2">
-        <!-- Sound Toggle -->
-        <button id="soundToggleBtn" title="Sesi Aç/Kapat" class="p-2.5 rounded-xl bg-vibe-card hover:bg-zinc-800 border border-vibe-border text-zinc-300 hover:text-white transition-all duration-200 flex items-center justify-center">
-          <i id="soundIcon" data-lucide="volume-2" class="w-4 h-4"></i>
+      <nav>
+        <button data-open="stats" aria-label="İstatistikler">
+          <svg viewBox="0 0 24 24">
+            <path d="M5 20V12M12 20V4M19 20V8" stroke-width="2.5" /></svg
+          ><span>İstatistikler</span>
         </button>
-
-        <!-- Sound Test Chime -->
-        <button id="testSoundBtn" title="Zil Sesini Dene" class="p-2.5 rounded-xl bg-vibe-card hover:bg-zinc-800 border border-vibe-border text-zinc-300 hover:text-white transition-all duration-200 flex items-center justify-center hidden sm:flex">
-          <i data-lucide="bell" class="w-4 h-4"></i>
+        <button id="theme" aria-label="Açık tema" title="Açık tema">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4" />
+            <path
+              d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
+            />
+          </svg>
         </button>
-
-        <!-- Clear Stats / Storage -->
-        <button id="resetDataBtn" title="Verileri Sıfırla" class="p-2.5 rounded-xl bg-vibe-card hover:bg-rose-950/40 border border-vibe-border hover:border-rose-900/60 text-zinc-400 hover:text-rose-400 transition-all duration-200 flex items-center justify-center">
-          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+        <button data-open="settings" title="Ayarlar" aria-label="Ayarlar">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 7h4m6 0h8M3 17h9m6 0h3" />
+            <circle cx="10" cy="7" r="3" />
+            <circle cx="15" cy="17" r="3" />
+          </svg>
         </button>
-      </div>
+      </nav>
     </header>
-
-    <!-- Main Content Layout (Responsive 2-Col Grid) -->
-    <main class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start flex-1">
-      
-      <!-- Left Column: Pomodoro Timer -->
-      <section class="lg:col-span-7 flex flex-col gap-6">
-        
-        <!-- Timer Card -->
-        <div class="relative overflow-hidden bg-vibe-surface backdrop-blur-xl border border-vibe-border rounded-2xl p-6 sm:p-8 shadow-2xl transition-all duration-300">
-          
-          <!-- Mode Tabs (Focus, Short Break, Long Break) -->
-          <div class="flex items-center justify-center gap-1 sm:gap-2 p-1.5 bg-zinc-950/70 border border-vibe-border rounded-xl mb-8">
-            <button id="modeFocus" data-mode="focus" class="mode-btn flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 bg-blue-600 text-white shadow-md shadow-blue-600/30">
-              <i data-lucide="flame" class="w-4 h-4"></i>
-              <span>Odak (25dk)</span>
-            </button>
-            <button id="modeShort" data-mode="short" class="mode-btn flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/60">
-              <i data-lucide="coffee" class="w-4 h-4"></i>
-              <span>Kısa Mola (5dk)</span>
-            </button>
-            <button id="modeLong" data-mode="long" class="mode-btn flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/60">
-              <i data-lucide="sparkles" class="w-4 h-4"></i>
-              <span>Uzun Mola (15dk)</span>
-            </button>
-          </div>
-
-          <!-- Circular Timer Section -->
-          <div class="relative flex items-center justify-center my-4 sm:my-6">
-            <div class="relative w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center">
-              
-              <!-- SVG Ring Progress -->
-              <svg class="w-full h-full transform -rotate-90" viewBox="0 0 280 280">
-                <!-- Track circle -->
-                <circle
-                  cx="140"
-                  cy="140"
-                  r="120"
-                  stroke="#27272a"
-                  stroke-width="10"
-                  fill="transparent"
-                  stroke-linecap="round"
-                  class="opacity-60"
-                />
-                <!-- Active progress circle -->
-                <circle
-                  id="progressRing"
-                  cx="140"
-                  cy="140"
-                  r="120"
-                  stroke="#3b82f6"
-                  stroke-width="10"
-                  fill="transparent"
-                  stroke-linecap="round"
-                  stroke-dasharray="753.98"
-                  stroke-dashoffset="0"
-                  class="progress-ring-circle"
-                />
-              </svg>
-
-              <!-- Central Time & Mode Display -->
-              <div class="absolute inset-0 flex flex-col items-center justify-center text-center p-4">
-                <span id="currentModeLabel" class="text-xs uppercase tracking-widest font-bold text-blue-400 mb-1 transition-colors duration-300">
-                  Odaklanma Zamanı
-                </span>
-                <span id="timerDisplay" class="text-5xl sm:text-6xl font-extrabold tracking-tight font-mono text-white drop-shadow-md select-none">
-                  25:00
-                </span>
-                
-                <!-- Active Task Pill Display -->
-                <div id="activeTaskBadge" class="mt-3 max-w-[200px] truncate text-xs px-3 py-1 rounded-full bg-zinc-900/80 border border-vibe-border text-zinc-400 flex items-center gap-1.5 transition-all duration-200">
-                  <i data-lucide="crosshair" class="w-3.5 h-3.5 text-blue-400 flex-shrink-0"></i>
-                  <span id="activeTaskTitle" class="truncate">Genel Odak</span>
-                </div>
-              </div>
-
-            </div>
-          </div>
-
-          <!-- Timer Action Controls -->
-          <div class="flex items-center justify-center gap-4 mt-8">
-            <!-- Reset Button -->
-            <button id="resetTimerBtn" title="Süreyi Sıfırla (Alt+R)" class="p-3.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-vibe-border text-zinc-300 hover:text-white transition-all duration-200 hover:scale-105 active:scale-95 shadow-md flex items-center justify-center">
-              <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
-            </button>
-
-            <!-- Main Play/Pause Button -->
-            <button id="toggleTimerBtn" class="flex items-center justify-center gap-3 px-8 py-3.5 rounded-xl font-bold text-base transition-all duration-200 hover:scale-105 active:scale-95 shadow-xl bg-blue-600 hover:bg-blue-500 text-white shadow-glow-blue min-w-[170px]">
-              <i id="toggleIcon" data-lucide="play" class="w-5 h-5 fill-current"></i>
-              <span id="toggleText">Başlat</span>
-            </button>
-
-            <!-- Skip / Next Button -->
-            <button id="skipTimerBtn" title="Sonraki Aşamaya Geç" class="p-3.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-vibe-border text-zinc-300 hover:text-white transition-all duration-200 hover:scale-105 active:scale-95 shadow-md flex items-center justify-center">
-              <i data-lucide="skip-forward" class="w-5 h-5"></i>
-            </button>
-          </div>
-
-          <!-- Keyboard shortcut helper -->
-          <div class="mt-6 pt-4 border-t border-vibe-border/40 flex items-center justify-center gap-4 text-xs text-zinc-400">
-            <span class="inline-flex items-center gap-1">
-              <kbd class="px-1.5 py-0.5 rounded bg-zinc-800 border border-zinc-700 text-zinc-300 font-mono">Boşluk</kbd> Başlat/Durdur
-            </span>
-            <span class="inline-flex items-center gap-1">
-              <kbd class="px-1.5 py-0.5 rounded bg-zinc-800 border border-zinc-700 text-zinc-300 font-mono">Alt + R</kbd> Sıfırla
-            </span>
-          </div>
-
+    <main>
+      <section class="timer" aria-label="Zamanlayıcı">
+        <div class="modes">
+          <button class="mode-btn" data-mode="focus">Odaklan</button
+          ><button class="mode-btn" data-mode="short">Kısa mola</button
+          ><button class="mode-btn" data-mode="long">Uzun mola</button>
         </div>
-
-        <!-- Productivity Stats Strip -->
-        <div class="grid grid-cols-3 gap-3">
-          <div class="bg-vibe-surface backdrop-blur-md border border-vibe-border rounded-xl p-4 text-center">
-            <span class="text-xs text-zinc-400 font-medium block">Tamamlanan</span>
-            <span id="completedSessionsCount" class="text-2xl font-bold font-mono text-blue-400 mt-1 block">0</span>
-            <span class="text-[11px] text-zinc-400">Pomodoro seansı</span>
-          </div>
-          <div class="bg-vibe-surface backdrop-blur-md border border-vibe-border rounded-xl p-4 text-center">
-            <span class="text-xs text-zinc-400 font-medium block">Odaklanma Süresi</span>
-            <span id="totalFocusMinutes" class="text-2xl font-bold font-mono text-emerald-400 mt-1 block">0 dk</span>
-            <span class="text-[11px] text-zinc-400">Toplam süre</span>
-          </div>
-          <div class="bg-vibe-surface backdrop-blur-md border border-vibe-border rounded-xl p-4 text-center">
-            <span class="text-xs text-zinc-400 font-medium block">Görev Oranı</span>
-            <span id="taskRatioDisplay" class="text-2xl font-bold font-mono text-purple-400 mt-1 block">0/0</span>
-            <span class="text-[11px] text-zinc-400">Tamamlanan görev</span>
-          </div>
-        </div>
-
-      </section>
-
-      <!-- Right Column: Daily Task Tracker -->
-      <section class="lg:col-span-5 flex flex-col gap-6">
-        
-        <div class="bg-vibe-surface backdrop-blur-xl border border-vibe-border rounded-2xl p-6 sm:p-7 shadow-2xl flex flex-col min-h-[580px]">
-          
-          <!-- Task Header -->
-          <div class="flex items-center justify-between pb-4 border-b border-vibe-border/60">
-            <div class="flex items-center gap-2.5">
-              <div class="p-2 rounded-lg bg-zinc-800/80 text-zinc-200 border border-zinc-700/60">
-                <i data-lucide="check-square" class="w-4 h-4"></i>
-              </div>
-              <div>
-                <h2 class="text-base font-bold text-white">Günlük Görevler</h2>
-                <p class="text-xs text-zinc-400">Hedeflerini belirle ve tamamla</p>
-              </div>
-            </div>
-
-            <!-- Task Counter Badge -->
-            <span id="taskProgressBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-zinc-900 border border-zinc-700 text-zinc-300 font-mono">
-              0 / 0
-            </span>
-          </div>
-
-          <!-- Add Task Input Form -->
-          <form id="addTaskForm" class="mt-4 flex gap-2">
-            <div class="relative flex-1">
-              <input
-                type="text"
-                id="taskInput"
-                placeholder="Yeni bir görev ekle... (Örn: Raporu bitir)"
-                maxlength="100"
-                class="w-full bg-zinc-950/80 border border-vibe-border rounded-xl px-4 py-3 text-sm text-zinc-100 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all duration-200"
-              />
-            </div>
-            <button
-              type="submit"
-              class="px-4 py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-semibold text-sm flex items-center justify-center gap-1.5 transition-all duration-200 hover:shadow-lg hover:shadow-blue-600/30 active:scale-95 flex-shrink-0"
-              title="Görevi Ekle"
+        <div class="dial">
+          <svg viewBox="0 0 300 300" aria-hidden="true">
+            <defs>
+              <mask id="ticks">
+                <path id="marks" stroke="white" stroke-width="2" />
+              </mask>
+            </defs>
+            <g
+              mask="url(#ticks)"
+              transform="rotate(-90 150 150)"
+              stroke-width="20"
             >
-              <i data-lucide="plus" class="w-4 h-4"></i>
-              <span class="hidden sm:inline">Ekle</span>
-            </button>
-          </form>
-
-          <!-- Filter Tabs -->
-          <div class="flex items-center justify-between gap-1 mt-4 p-1 bg-zinc-950/60 border border-vibe-border rounded-xl">
-            <button data-filter="all" class="task-filter-btn flex-1 py-1.5 text-xs font-medium rounded-lg text-white bg-zinc-800 shadow-sm transition-all duration-150">
-              Tümü
-            </button>
-            <button data-filter="active" class="task-filter-btn flex-1 py-1.5 text-xs font-medium rounded-lg text-zinc-400 hover:text-zinc-200 transition-all duration-150">
-              Aktif
-            </button>
-            <button data-filter="completed" class="task-filter-btn flex-1 py-1.5 text-xs font-medium rounded-lg text-zinc-400 hover:text-zinc-200 transition-all duration-150">
-              Bitenler
-            </button>
-          </div>
-
-          <!-- Task List Container -->
-          <div class="mt-4 flex-1 overflow-y-auto max-h-[380px] pr-1 space-y-2" id="taskListContainer">
-            <!-- Dynamic Task Items will be rendered here -->
-          </div>
-
-          <!-- Task Footer Action -->
-          <div class="pt-4 mt-auto border-t border-vibe-border/60 flex items-center justify-between text-xs text-zinc-400">
-            <span id="activeCountText">0 aktif görev kaldı</span>
-            <button id="clearCompletedBtn" class="text-zinc-400 hover:text-rose-400 hover:underline transition-colors duration-150">
-              Tamamlananları Temizle
-            </button>
-          </div>
-
+              <circle cx="150" cy="150" r="138" stroke="var(--line)" />
+              <circle
+                id="progressRing"
+                cx="150"
+                cy="150"
+                r="138"
+                pathLength="1"
+                stroke-dasharray="1"
+              />
+            </g>
+          </svg>
+          <div id="activeTaskTitle"></div>
+          <div role="timer" id="timerDisplay">25:00</div>
+          <div id="round"></div>
         </div>
-
+        <div class="controls">
+          <button
+            id="resetTimerBtn"
+            title="Sıfırla (Alt + R)"
+            aria-label="Sıfırla"
+          >
+            <svg viewBox="0 0 24 24">
+              <path d="M3 4v6h6M3 10a9 9 0 1 1 2 8" />
+            </svg>
+          </button>
+          <button id="toggleTimerBtn">
+            <svg id="toggleIcon" viewBox="0 0 24 24"></svg
+            ><span id="toggleText">Başlat</span>
+          </button>
+          <button id="skipTimerBtn" aria-label="Atla" title="Atla">
+            <svg viewBox="0 0 24 24"><path d="M5 5l10 7-10 7zM19 5v14" /></svg>
+          </button>
+        </div>
       </section>
-
+      <section class="tasks">
+        <div class="row">
+          <h1>Görevler</h1>
+          <span id="taskProgressBadge" aria-live="polite"></span>
+        </div>
+        <form id="addTaskForm">
+          <input
+            id="taskInput"
+            placeholder="Yeni görev ekle"
+            aria-label="Yeni görev"
+            maxlength="100"
+            autocomplete="off"
+            required
+          /><button aria-label="Ekle">
+            <svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16" /></svg>
+          </button>
+        </form>
+        <div class="filters">
+          <button class="task-filter-btn" data-filter="all">Tümü</button
+          ><button class="task-filter-btn" data-filter="active">Aktif</button
+          ><button class="task-filter-btn" data-filter="completed">
+            Bitenler
+          </button>
+        </div>
+        <ul id="taskListContainer"></ul>
+        <div class="row foot">
+          <span id="activeCountText"></span
+          ><button id="clearCompletedBtn">Bitenleri temizle</button>
+        </div>
+      </section>
     </main>
-
-    <!-- Bottom Footer -->
-    <footer class="mt-12 pt-6 border-t border-vibe-border/60 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-400">
-      <div class="flex items-center gap-2">
-        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-        <span>Vibe Coding & Flow State</span>
+    <dialog id="stats" aria-labelledby="statsHeading">
+      <div class="row">
+        <h2 id="statsHeading">İstatistikler</h2>
+        <button aria-label="Kapat">✕</button>
       </div>
-      <div>
-        <span>HTML5 • Tailwind CSS • Lucide Icons • Web Audio API</span>
+      <div class="row">Tamamlanan seans<b id="completedSessionsCount"></b></div>
+      <div class="row">Odak süresi<b id="totalFocusMinutes"></b></div>
+      <div class="row">Tamamlanan görev<b id="taskRatioDisplay"></b></div>
+    </dialog>
+    <dialog id="settings" aria-labelledby="settingsHeading">
+      <div class="row">
+        <h2 id="settingsHeading">Ayarlar</h2>
+        <button aria-label="Kapat">✕</button>
       </div>
-    </footer>
+      <div class="row">
+        Bildirim sesi<button
+          id="soundToggleBtn"
+          role="switch"
+          aria-label="Bildirim sesi"
+        ></button>
+      </div>
+      <div class="row">
+        Seans zili<button id="testSoundBtn">Zili dene</button>
+      </div>
+      <p>Başlat / duraklat — Boşluk<br />Sıfırla — Alt + R</p>
+      <button id="resetDataBtn">Görevleri ve istatistikleri sıfırla</button>
+    </dialog>
+    <div id="toastContainer" role="status"></div>
+    <script>
+      (function () {
+        "use strict";
 
-  </div>
+        // --- CONFIGURATION CONSTANTS ---
+        const MODES = {
+          focus: {
+            id: "focus",
+            label: "Odaklanma Zamanı",
+            durationMinutes: 25,
+          },
+          short: {
+            id: "short",
+            label: "Kısa Mola",
+            durationMinutes: 5,
+          },
+          long: {
+            id: "long",
+            label: "Uzun Mola",
+            durationMinutes: 15,
+          },
+        };
 
-  <!-- Application Logic (Vanilla ES6+ JS) -->
-  <script>
-    /**
-     * Vibe Pomodoro & Daily Task Tracker
-     * Robust, complete implementation compliant with RULES.md, UI_PROMPT.md & GITHUB_SOP.md
-     */
-    (function () {
-      'use strict';
+        const STORAGE_KEYS = {
+          TASKS: "vibe_pomo_tasks_v1",
+          STATS: "vibe_pomo_stats_v1",
+          SETTINGS: "vibe_pomo_settings_v1",
+          ACTIVE_TASK_ID: "vibe_pomo_active_task_v1",
+        };
 
-      // --- CONFIGURATION CONSTANTS ---
-      const MODES = {
-        focus: {
-          id: 'focus',
-          label: 'Odaklanma Zamanı',
-          durationMinutes: 25,
-          color: '#3b82f6',
-          glowClass: 'shadow-glow-blue',
-          btnBgClass: 'bg-blue-600',
-          hoverBgClass: 'hover:bg-blue-500',
-          textColorClass: 'text-blue-400',
-          ambientColor: 'rgb(37, 99, 235)'
-        },
-        short: {
-          id: 'short',
-          label: 'Kısa Mola',
-          durationMinutes: 5,
-          color: '#10b981',
-          glowClass: 'shadow-glow-emerald',
-          btnBgClass: 'bg-emerald-600',
-          hoverBgClass: 'hover:bg-emerald-500',
-          textColorClass: 'text-emerald-400',
-          ambientColor: 'rgb(16, 185, 129)'
-        },
-        long: {
-          id: 'long',
-          label: 'Uzun Mola',
-          durationMinutes: 15,
-          color: '#8b5cf6',
-          glowClass: 'shadow-glow-purple',
-          btnBgClass: 'bg-purple-600',
-          hoverBgClass: 'hover:bg-purple-500',
-          textColorClass: 'text-purple-400',
-          ambientColor: 'rgb(139, 92, 246)'
-        }
-      };
+        // --- APPLICATION STATE ---
+        let currentMode = "focus";
+        let timerRemainingSeconds = MODES.focus.durationMinutes * 60;
+        let timerTotalSeconds = MODES.focus.durationMinutes * 60;
+        let isRunning = false;
+        let timerInterval = null;
 
-      const STORAGE_KEYS = {
-        TASKS: 'vibe_pomo_tasks_v1',
-        STATS: 'vibe_pomo_stats_v1',
-        SETTINGS: 'vibe_pomo_settings_v1',
-        ACTIVE_TASK_ID: 'vibe_pomo_active_task_v1'
-      };
+        let soundEnabled = true;
+        let tasks = [];
+        let activeTaskId = null;
+        let currentFilter = "all"; // 'all', 'active', 'completed'
+        let stats = {
+          completedPomodoros: 0,
+          totalFocusMinutes: 0,
+        };
 
-      // --- APPLICATION STATE ---
-      let currentMode = 'focus';
-      let timerRemainingSeconds = MODES.focus.durationMinutes * 60;
-      let timerTotalSeconds = MODES.focus.durationMinutes * 60;
-      let isRunning = false;
-      let timerInterval = null;
+        // Web Audio API Context
+        let audioCtx = null;
 
-      let soundEnabled = true;
-      let tasks = [];
-      let activeTaskId = null;
-      let currentFilter = 'all'; // 'all', 'active', 'completed'
-      let stats = {
-        completedPomodoros: 0,
-        totalFocusMinutes: 0
-      };
+        // --- DOM ELEMENT REFERENCES ---
+        const timerDisplay = document.getElementById("timerDisplay");
 
-      // Web Audio API Context
-      let audioCtx = null;
+        const progressRing = document.getElementById("progressRing");
+        const toggleTimerBtn = document.getElementById("toggleTimerBtn");
+        const toggleIcon = document.getElementById("toggleIcon");
+        const toggleText = document.getElementById("toggleText");
+        const resetTimerBtn = document.getElementById("resetTimerBtn");
+        const skipTimerBtn = document.getElementById("skipTimerBtn");
+        const modeButtons = document.querySelectorAll(".mode-btn");
 
-      // --- DOM ELEMENT REFERENCES ---
-      const timerDisplay = document.getElementById('timerDisplay');
-      const currentModeLabel = document.getElementById('currentModeLabel');
-      const progressRing = document.getElementById('progressRing');
-      const toggleTimerBtn = document.getElementById('toggleTimerBtn');
-      const toggleIcon = document.getElementById('toggleIcon');
-      const toggleText = document.getElementById('toggleText');
-      const resetTimerBtn = document.getElementById('resetTimerBtn');
-      const skipTimerBtn = document.getElementById('skipTimerBtn');
-      const modeButtons = document.querySelectorAll('.mode-btn');
+        const soundToggleBtn = document.getElementById("soundToggleBtn");
 
-      const ambientBackdrop = document.getElementById('ambientBackdrop');
-      const brandBadge = document.getElementById('brandBadge');
+        const testSoundBtn = document.getElementById("testSoundBtn");
+        const resetDataBtn = document.getElementById("resetDataBtn");
+        const toastContainer = document.getElementById("toastContainer");
 
-      const soundToggleBtn = document.getElementById('soundToggleBtn');
-      const soundIcon = document.getElementById('soundIcon');
-      const testSoundBtn = document.getElementById('testSoundBtn');
-      const resetDataBtn = document.getElementById('resetDataBtn');
-      const toastContainer = document.getElementById('toastContainer');
+        const activeTaskTitle = document.getElementById("activeTaskTitle");
 
-      const activeTaskBadge = document.getElementById('activeTaskBadge');
-      const activeTaskTitle = document.getElementById('activeTaskTitle');
+        const completedSessionsCount = document.getElementById(
+          "completedSessionsCount",
+        );
+        const totalFocusMinutes = document.getElementById("totalFocusMinutes");
+        const taskRatioDisplay = document.getElementById("taskRatioDisplay");
 
-      const completedSessionsCount = document.getElementById('completedSessionsCount');
-      const totalFocusMinutes = document.getElementById('totalFocusMinutes');
-      const taskRatioDisplay = document.getElementById('taskRatioDisplay');
+        const addTaskForm = document.getElementById("addTaskForm");
+        const taskInput = document.getElementById("taskInput");
+        const taskListContainer = document.getElementById("taskListContainer");
+        const taskProgressBadge = document.getElementById("taskProgressBadge");
+        const activeCountText = document.getElementById("activeCountText");
+        const clearCompletedBtn = document.getElementById("clearCompletedBtn");
+        const filterButtons = document.querySelectorAll(".task-filter-btn");
 
-      const addTaskForm = document.getElementById('addTaskForm');
-      const taskInput = document.getElementById('taskInput');
-      const taskListContainer = document.getElementById('taskListContainer');
-      const taskProgressBadge = document.getElementById('taskProgressBadge');
-      const activeCountText = document.getElementById('activeCountText');
-      const clearCompletedBtn = document.getElementById('clearCompletedBtn');
-      const filterButtons = document.querySelectorAll('.task-filter-btn');
-
-      // SVG Ring circumference: 2 * PI * 120 = ~753.982
-      const RING_CIRCUMFERENCE = 2 * Math.PI * 120;
-
-      // --- AUDIO SYNTHESIZER (Web Audio API) ---
-      function initAudio() {
-        if (!audioCtx) {
-          try {
-            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-            if (AudioContextClass) {
-              audioCtx = new AudioContextClass();
-            }
-          } catch (e) {
-            console.error('Web Audio API başlatılamadı:', e);
-          }
-        }
-        if (audioCtx && audioCtx.state === 'suspended') {
-          audioCtx.resume();
-        }
-      }
-
-      /**
-       * Play a gentle, relaxing bell chime synthesized via Web Audio API.
-       * Uses 3 sine oscillators at harmonic chime intervals (528Hz, 1056Hz, 1584Hz) with natural exponential decay.
-       */
-      function playChime(isCompletion = true) {
-        if (!soundEnabled) return;
-        try {
-          initAudio();
-          if (!audioCtx) return;
-
-          const now = audioCtx.currentTime;
-          const frequencies = isCompletion ? [523.25, 659.25, 783.99, 1046.50] : [440, 554.37]; // C Major chord or subtle tick
-          const baseGain = isCompletion ? 0.25 : 0.08;
-
-          frequencies.forEach((freq, idx) => {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(freq, now + (idx * 0.04));
-
-            // Envelope: rapid attack, smooth exponential decay
-            gain.gain.setValueAtTime(0.0001, now + (idx * 0.04));
-            gain.gain.exponentialRampToValueAtTime(baseGain / (idx + 1), now + (idx * 0.04) + 0.03);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + (isCompletion ? 2.5 : 0.3));
-
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-
-            osc.start(now + (idx * 0.04));
-            osc.stop(now + (isCompletion ? 2.6 : 0.35));
-          });
-        } catch (err) {
-          console.error('Zil çalma hatası:', err);
-        }
-      }
-
-      // --- TOAST NOTIFICATION SYSTEM ---
-      function showToast(message, type = 'info', duration = 3500) {
-        try {
-          const toast = document.createElement('div');
-          toast.className = `toast-animate pointer-events-auto flex items-center gap-3 p-3.5 rounded-xl border backdrop-blur-xl shadow-xl text-xs sm:text-sm font-medium transition-all duration-300 ${
-            type === 'success'
-              ? 'bg-zinc-900/90 border-emerald-500/40 text-emerald-200'
-              : type === 'warning'
-              ? 'bg-zinc-900/90 border-amber-500/40 text-amber-200'
-              : type === 'error'
-              ? 'bg-zinc-900/90 border-rose-500/40 text-rose-200'
-              : 'bg-zinc-900/90 border-blue-500/40 text-blue-200'
-          }`;
-
-          const iconName = type === 'success' ? 'check-circle' : type === 'warning' ? 'alert-triangle' : type === 'error' ? 'alert-circle' : 'info';
-
-          toast.innerHTML = `
-            <i data-lucide="${iconName}" class="w-4 h-4 flex-shrink-0"></i>
-            <span class="flex-1">${message}</span>
-            <button class="toast-close text-zinc-400 hover:text-white transition-colors p-1">
-              <i data-lucide="x" class="w-3.5 h-3.5"></i>
-            </button>
-          `;
-
-          toastContainer.appendChild(toast);
-          lucide.createIcons();
-
-          const closeBtn = toast.querySelector('.toast-close');
-          const removeToast = () => {
-            toast.style.opacity = '0';
-            toast.style.transform = 'translateY(-8px) scale(0.95)';
-            setTimeout(() => toast.remove(), 250);
-          };
-
-          if (closeBtn) closeBtn.addEventListener('click', removeToast);
-          setTimeout(removeToast, duration);
-        } catch (e) {
-          console.error('Toast gösterilemedi:', e);
-        }
-      }
-
-      // --- LOCALSTORAGE DATA MANAGEMENT ---
-      function loadData() {
-        try {
-          const storedTasks = localStorage.getItem(STORAGE_KEYS.TASKS);
-          if (storedTasks) {
-            tasks = JSON.parse(storedTasks);
-          } else {
-            // Default starter tasks to guide the user
-            tasks = [
-              { id: '1', title: 'Vibe Pomodoro ile 25dk derin odaklanma', completed: false, pomodoroCount: 0, createdAt: Date.now() },
-              { id: '2', title: '5 dakikalık mola verip su iç', completed: false, pomodoroCount: 0, createdAt: Date.now() - 1000 },
-              { id: '3', title: 'Günlük hedeflerini tamamla', completed: false, pomodoroCount: 0, createdAt: Date.now() - 2000 }
-            ];
-            saveTasks();
-          }
-
-          const storedStats = localStorage.getItem(STORAGE_KEYS.STATS);
-          if (storedStats) {
-            stats = Object.assign(stats, JSON.parse(storedStats));
-          }
-
-          const storedSettings = localStorage.getItem(STORAGE_KEYS.SETTINGS);
-          if (storedSettings) {
-            const parsed = JSON.parse(storedSettings);
-            if (typeof parsed.soundEnabled === 'boolean') soundEnabled = parsed.soundEnabled;
-          }
-
-          const storedActiveTaskId = localStorage.getItem(STORAGE_KEYS.ACTIVE_TASK_ID);
-          if (storedActiveTaskId && tasks.some(t => t.id === storedActiveTaskId)) {
-            activeTaskId = storedActiveTaskId;
-          }
-        } catch (err) {
-          console.error('LocalStorage okuma hatası:', err);
-          showToast('Kayıtlı veriler okunurken bir sorun oluştu.', 'warning');
-        }
-      }
-
-      function saveTasks() {
-        try {
-          localStorage.setItem(STORAGE_KEYS.TASKS, JSON.stringify(tasks));
-        } catch (err) {
-          console.error('Görev kaydetme hatası:', err);
-          showToast('Görevler kaydedilemedi. Depolama alanı dolu olabilir.', 'error');
-        }
-      }
-
-      function saveStats() {
-        try {
-          localStorage.setItem(STORAGE_KEYS.STATS, JSON.stringify(stats));
-        } catch (err) {
-          console.error('İstatistik kaydetme hatası:', err);
-        }
-      }
-
-      function saveSettings() {
-        try {
-          localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify({ soundEnabled }));
-        } catch (err) {
-          console.error('Ayar kaydetme hatası:', err);
-        }
-      }
-
-      // --- TIMER DISPLAY & LOGIC ---
-      function formatTime(totalSeconds) {
-        const mins = Math.floor(totalSeconds / 60);
-        const secs = totalSeconds % 60;
-        return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-      }
-
-      function updateTimerDisplay() {
-        const timeStr = formatTime(timerRemainingSeconds);
-        timerDisplay.textContent = timeStr;
-
-        // Progress ring calculation (1 = full, 0 = empty)
-        const progress = timerTotalSeconds > 0 ? timerRemainingSeconds / timerTotalSeconds : 0;
-        const offset = RING_CIRCUMFERENCE - (progress * RING_CIRCUMFERENCE);
-        progressRing.style.strokeDashoffset = offset;
-
-        // Dynamic Browser Tab Title
-        const modeLabel = MODES[currentMode].label;
-        document.title = `(${timeStr}) ${modeLabel} | Vibe Pomodoro`;
-      }
-
-      function setMode(modeKey, autoStart = false) {
-        if (!MODES[modeKey]) return;
-        currentMode = modeKey;
-        const modeData = MODES[modeKey];
-
-        // Stop current timer
-        pauseTimer();
-
-        timerTotalSeconds = modeData.durationMinutes * 60;
-        timerRemainingSeconds = timerTotalSeconds;
-
-        // Visual updates
-        currentModeLabel.textContent = modeData.label;
-        currentModeLabel.className = `text-xs uppercase tracking-widest font-bold ${modeData.textColorClass} mb-1 transition-colors duration-300`;
-        progressRing.setAttribute('stroke', modeData.color);
-
-        // Ambient background color change
-        ambientBackdrop.style.backgroundColor = modeData.ambientColor;
-
-        // Brand badge gradient update
-        if (modeKey === 'focus') {
-          brandBadge.className = 'w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center shadow-lg shadow-blue-500/20 text-white transition-all duration-300';
-        } else if (modeKey === 'short') {
-          brandBadge.className = 'w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center shadow-lg shadow-emerald-500/20 text-white transition-all duration-300';
-        } else {
-          brandBadge.className = 'w-10 h-10 rounded-xl bg-gradient-to-tr from-purple-600 to-pink-500 flex items-center justify-center shadow-lg shadow-purple-500/20 text-white transition-all duration-300';
-        }
-
-        // Toggle button styling
-        toggleTimerBtn.className = `flex items-center justify-center gap-3 px-8 py-3.5 rounded-xl font-bold text-base transition-all duration-200 hover:scale-105 active:scale-95 shadow-xl ${modeData.btnBgClass} ${modeData.hoverBgClass} text-white ${modeData.glowClass} min-w-[170px]`;
-
-        // Update tab buttons style
-        modeButtons.forEach(btn => {
-          const btnMode = btn.getAttribute('data-mode');
-          if (btnMode === modeKey) {
-            btn.className = `mode-btn flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 ${modeData.btnBgClass} text-white shadow-md`;
-          } else {
-            btn.className = 'mode-btn flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/60';
-          }
+        // Each tick represents ten seconds of a focus session.
+        const marks = Array.from({ length: 150 }, (_, i) => {
+          const angle = (i * 2 * Math.PI) / 150;
+          const point = (r) =>
+            [150 + r * Math.sin(angle), 150 - r * Math.cos(angle)].join(" ");
+          return "M" + point(130) + "L" + point(146);
         });
+        document.querySelector("#marks").setAttribute("d", marks.join(" "));
 
-        updateTimerDisplay();
-
-        if (autoStart) {
-          startTimer();
-        }
-      }
-
-      function startTimer() {
-        initAudio();
-        isRunning = true;
-        toggleText.textContent = 'Durdur';
-        toggleIcon.setAttribute('data-lucide', 'pause');
-        lucide.createIcons();
-
-        // Subtle click feedback
-        playChime(false);
-
-        timerInterval = setInterval(() => {
-          if (timerRemainingSeconds > 0) {
-            timerRemainingSeconds--;
-            updateTimerDisplay();
-          } else {
-            handleTimerComplete();
+        // --- AUDIO SYNTHESIZER (Web Audio API) ---
+        function initAudio() {
+          if (!audioCtx) {
+            try {
+              const AudioContextClass =
+                window.AudioContext || window.webkitAudioContext;
+              if (AudioContextClass) {
+                audioCtx = new AudioContextClass();
+              }
+            } catch (e) {
+              console.error("Web Audio API başlatılamadı:", e);
+            }
           }
-        }, 1000);
-      }
-
-      function pauseTimer() {
-        isRunning = false;
-        clearInterval(timerInterval);
-        timerInterval = null;
-        toggleText.textContent = 'Başlat';
-        toggleIcon.setAttribute('data-lucide', 'play');
-        lucide.createIcons();
-      }
-
-      function toggleTimer() {
-        if (isRunning) {
-          pauseTimer();
-          showToast('Zamanlayıcı duraklatıldı.', 'info');
-        } else {
-          startTimer();
-          showToast(`${MODES[currentMode].label} başladı!`, 'success');
+          if (audioCtx && audioCtx.state === "suspended") {
+            audioCtx.resume();
+          }
         }
-      }
 
-      function resetTimer() {
-        pauseTimer();
-        timerRemainingSeconds = timerTotalSeconds;
-        updateTimerDisplay();
-        showToast('Zamanlayıcı sıfırlandı.', 'info');
-      }
+        /**
+         * Play a gentle, relaxing bell chime synthesized via Web Audio API.
+         * Uses 3 sine oscillators at harmonic chime intervals (528Hz, 1056Hz, 1584Hz) with natural exponential decay.
+         */
+        function playChime(isCompletion = true) {
+          if (!soundEnabled) return;
+          try {
+            initAudio();
+            if (!audioCtx) return;
 
-      function handleTimerComplete() {
-        pauseTimer();
-        playChime(true);
+            const now = audioCtx.currentTime;
+            const frequencies = isCompletion
+              ? [523.25, 659.25, 783.99, 1046.5]
+              : [440, 554.37]; // C Major chord or subtle tick
+            const baseGain = isCompletion ? 0.25 : 0.08;
 
-        const currentModeData = MODES[currentMode];
+            frequencies.forEach((freq, idx) => {
+              const osc = audioCtx.createOscillator();
+              const gain = audioCtx.createGain();
 
-        if (currentMode === 'focus') {
-          // Increment stats
+              osc.type = "sine";
+              osc.frequency.setValueAtTime(freq, now + idx * 0.04);
+
+              // Envelope: rapid attack, smooth exponential decay
+              gain.gain.setValueAtTime(0.0001, now + idx * 0.04);
+              gain.gain.exponentialRampToValueAtTime(
+                baseGain / (idx + 1),
+                now + idx * 0.04 + 0.03,
+              );
+              gain.gain.exponentialRampToValueAtTime(
+                0.0001,
+                now + (isCompletion ? 2.5 : 0.3),
+              );
+
+              osc.connect(gain);
+              gain.connect(audioCtx.destination);
+
+              osc.start(now + idx * 0.04);
+              osc.stop(now + (isCompletion ? 2.6 : 0.35));
+            });
+          } catch (err) {
+            console.error("Zil çalma hatası:", err);
+          }
+        }
+
+        let light = false,
+          toastTimeout;
+        function showToast(message, type = "info", duration = 2400) {
+          clearTimeout(toastTimeout);
+          toastContainer.textContent = message;
+          toastTimeout = setTimeout(
+            () => (toastContainer.textContent = ""),
+            duration,
+          );
+        }
+        function applyTheme() {
+          document.documentElement.classList.toggle("light", light);
+          const theme = document.querySelector("#theme");
+          theme.title = light ? "Koyu tema" : "Açık tema";
+          theme.setAttribute("aria-label", theme.title);
+        }
+        document.querySelector("#theme").onclick = () => {
+          light = !light;
+          applyTheme();
+          saveSettings();
+        };
+        document.querySelectorAll("[data-open]").forEach((button) => {
+          const dialog = document.getElementById(button.dataset.open);
+          button.onclick = () => dialog.showModal();
+          dialog.querySelector("button").onclick = () => dialog.close();
+        });
+        function loadData() {
+          try {
+            const storedTasks = localStorage.getItem(STORAGE_KEYS.TASKS);
+            if (storedTasks) {
+              tasks = JSON.parse(storedTasks);
+            } else {
+              // Default starter tasks to guide the user
+              tasks = [
+                {
+                  id: "1",
+                  title: "Haftalık çalışma planını hazırla",
+                  completed: false,
+                  pomodoroCount: 0,
+                  createdAt: Date.now(),
+                },
+                {
+                  id: "2",
+                  title: "Proje notlarını düzenle",
+                  completed: false,
+                  pomodoroCount: 0,
+                  createdAt: Date.now() - 1000,
+                },
+                {
+                  id: "3",
+                  title: "20 sayfa kitap oku",
+                  completed: false,
+                  pomodoroCount: 0,
+                  createdAt: Date.now() - 2000,
+                },
+              ];
+              saveTasks();
+            }
+
+            const storedStats = localStorage.getItem(STORAGE_KEYS.STATS);
+            if (storedStats) {
+              stats = Object.assign(stats, JSON.parse(storedStats));
+            }
+
+            const storedSettings = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+            if (storedSettings) {
+              const parsed = JSON.parse(storedSettings);
+              light = parsed.light === true;
+              if (typeof parsed.soundEnabled === "boolean")
+                soundEnabled = parsed.soundEnabled;
+            }
+
+            const storedActiveTaskId = localStorage.getItem(
+              STORAGE_KEYS.ACTIVE_TASK_ID,
+            );
+            if (
+              storedActiveTaskId &&
+              tasks.some((t) => t.id === storedActiveTaskId)
+            ) {
+              activeTaskId = storedActiveTaskId;
+            }
+          } catch (err) {
+            console.error("LocalStorage okuma hatası:", err);
+            showToast("Kayıtlı veriler okunurken bir sorun oluştu.", "warning");
+          }
+        }
+
+        function saveTasks() {
+          try {
+            localStorage.setItem(STORAGE_KEYS.TASKS, JSON.stringify(tasks));
+          } catch (err) {
+            console.error("Görev kaydetme hatası:", err);
+            showToast(
+              "Görevler kaydedilemedi. Depolama alanı dolu olabilir.",
+              "error",
+            );
+          }
+        }
+
+        function saveStats() {
+          try {
+            localStorage.setItem(STORAGE_KEYS.STATS, JSON.stringify(stats));
+          } catch (err) {
+            console.error("İstatistik kaydetme hatası:", err);
+          }
+        }
+
+        function saveSettings() {
+          try {
+            localStorage.setItem(
+              STORAGE_KEYS.SETTINGS,
+              JSON.stringify({ soundEnabled, light }),
+            );
+          } catch (err) {
+            console.error("Ayar kaydetme hatası:", err);
+          }
+        }
+
+        // --- TIMER DISPLAY & LOGIC ---
+        function formatTime(totalSeconds) {
+          const mins = Math.floor(totalSeconds / 60);
+          const secs = totalSeconds % 60;
+          return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+        }
+
+        function updateTimerDisplay() {
+          const timeStr = formatTime(timerRemainingSeconds);
+          timerDisplay.textContent = timeStr;
+
+          // Progress ring calculation (1 = full, 0 = empty)
+          const progress =
+            timerTotalSeconds > 0
+              ? timerRemainingSeconds / timerTotalSeconds
+              : 0;
+          const offset = 1 - progress;
+          progressRing.style.strokeDashoffset = offset;
+
+          // Dynamic Browser Tab Title
+          const modeLabel = MODES[currentMode].label;
+          document.title = `(${timeStr}) ${modeLabel} | Vibe Pomodoro`;
+        }
+
+        let remainingMs, deadline;
+        function setMode(key) {
+          pauseTimer();
+          currentMode = key;
+          timerTotalSeconds = timerRemainingSeconds =
+            MODES[key].durationMinutes * 60;
+          remainingMs = timerTotalSeconds * 1000;
+          modeButtons.forEach((b) =>
+            b.setAttribute("aria-pressed", b.dataset.mode === key),
+          );
+          document.querySelector("#round").textContent =
+            key === "focus"
+              ? "Seans " + ((stats.completedPomodoros % 4) + 1) + " / 4"
+              : MODES[key].label;
+          updateTimerDisplay();
+        }
+        function tick() {
+          remainingMs = Math.max(0, deadline - Date.now());
+          const seconds = Math.ceil(remainingMs / 1000);
+          if (seconds !== timerRemainingSeconds) {
+            timerRemainingSeconds = seconds;
+            updateTimerDisplay();
+          }
+          if (!remainingMs) handleTimerComplete();
+        }
+        document.addEventListener("visibilitychange", () => {
+          if (isRunning) tick();
+        });
+        function startTimer() {
+          isRunning = true;
+          deadline = Date.now() + remainingMs;
+          timerInterval = setInterval(tick, 100);
+          toggleText.textContent = "Duraklat";
+          toggleIcon.innerHTML = '<path d="M5 4h5v16H5zm9 0h5v16h-5z"/>';
+          playChime(false);
+        }
+        function pauseTimer() {
+          isRunning = false;
+          clearInterval(timerInterval);
+          toggleText.textContent = "Başlat";
+          toggleIcon.innerHTML = '<path d="M6 3l15 9-15 9z"/>';
+        }
+        function toggleTimer() {
+          if (!isRunning) return startTimer();
+          tick();
+          if (isRunning) {
+            pauseTimer();
+            toggleText.textContent = "Devam et";
+          }
+        }
+        function resetTimer() {
+          setMode(currentMode);
+          showToast("Sayaç sıfırlandı.");
+        }
+        function handleTimerComplete() {
+          pauseTimer();
+          playChime(true);
+          if (currentMode !== "focus") {
+            setMode("focus");
+            showToast("Mola bitti.");
+            return;
+          }
           stats.completedPomodoros++;
           stats.totalFocusMinutes += MODES.focus.durationMinutes;
           saveStats();
+          const task = tasks.find((t) => t.id === activeTaskId);
+          if (task) {
+            task.pomodoroCount = (task.pomodoroCount || 0) + 1;
+            saveTasks();
+          }
+          renderTasks();
+          setMode(stats.completedPomodoros % 4 ? "short" : "long");
+          showToast(
+            "Seans tamamlandı. " + MODES[currentMode].label + " zamanı.",
+          );
+        }
+        function skipTimer() {
+          pauseTimer();
+          if (currentMode === "focus") {
+            setMode("short");
+            showToast("Kısa molaya geçildi.", "info");
+          } else {
+            setMode("focus");
+            showToast("Odaklanma moduna dönüldü.", "info");
+          }
+        }
+
+        // --- STATS UPDATE ---
+        function updateStatsDisplay() {
+          completedSessionsCount.textContent = stats.completedPomodoros;
+          totalFocusMinutes.textContent = `${stats.totalFocusMinutes} dk`;
+
+          const totalTasks = tasks.length;
+          const completedTasks = tasks.filter((t) => t.completed).length;
+          taskRatioDisplay.textContent = `${completedTasks}/${totalTasks}`;
+          taskProgressBadge.textContent = `${completedTasks} / ${totalTasks}`;
+        }
+
+        // --- TASK MANAGEMENT LOGIC ---
+        function renderTasks() {
+          try {
+            taskListContainer.innerHTML = "";
+
+            let filteredTasks = tasks;
+            if (currentFilter === "active") {
+              filteredTasks = tasks.filter((t) => !t.completed);
+            } else if (currentFilter === "completed") {
+              filteredTasks = tasks.filter((t) => t.completed);
+            }
+
+            filterButtons.forEach((b) =>
+              b.setAttribute(
+                "aria-pressed",
+                b.dataset.filter === currentFilter,
+              ),
+            );
+            if (!filteredTasks.length) {
+              const empty = document.createElement("li");
+              empty.textContent =
+                currentFilter === "completed"
+                  ? "Henüz biten görev yok."
+                  : currentFilter === "active"
+                    ? "Aktif görev yok."
+                    : "İlk görevini yukarıdan ekle.";
+              taskListContainer.append(empty);
+            }
+            for (const task of filteredTasks) {
+              const li = document.createElement("li");
+              function action(name, label, icon, pressed) {
+                const b = document.createElement("button");
+                b.dataset.action = name;
+                b.dataset.id = task.id;
+                b.title = label;
+                b.setAttribute("aria-label", label + " · " + task.title);
+                if (pressed !== undefined)
+                  b.setAttribute("aria-pressed", pressed);
+                b.innerHTML = '<svg viewBox="0 0 24 24">' + icon + "</svg>";
+                li.append(b);
+              }
+              action(
+                "toggle",
+                "Tamamla",
+                '<circle cx="12" cy="12" r="9"/>' +
+                  (task.completed ? '<path d="M8 12l3 3 5-6"/>' : ""),
+                task.completed,
+              );
+              const title = document.createElement("span");
+              title.textContent = task.title;
+              li.append(title);
+              if (task.pomodoroCount) {
+                const count = document.createElement("small");
+                count.textContent = task.pomodoroCount + " seans";
+                li.append(count);
+              }
+              if (!task.completed)
+                action(
+                  "focus",
+                  "Odaklan",
+                  '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',
+                  task.id === activeTaskId,
+                );
+              action(
+                "delete",
+                "Sil",
+                '<path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>',
+              );
+              taskListContainer.append(li);
+            }
+            updateActiveTaskUI();
+            updateTaskCounters();
+            clearCompletedBtn.hidden = !tasks.some((t) => t.completed);
+          } catch (err) {
+            console.error(err);
+            showToast("Görevler gösterilemedi.");
+          }
+        }
+        function addTask(title) {
+          const trimmed = title.trim();
+          if (!trimmed) {
+            showToast("Lütfen geçerli bir görev başlığı yazın.", "warning");
+            return;
+          }
+
+          const newTask = {
+            id: Date.now().toString(),
+            title: trimmed,
+            completed: false,
+            pomodoroCount: 0,
+            createdAt: Date.now(),
+          };
+
+          if (currentFilter === "completed") currentFilter = "all";
+          tasks.unshift(newTask);
+
+          // If no active task, set this as active
+          if (!activeTaskId) {
+            setActiveTask(newTask.id);
+          }
+
+          saveTasks();
+          renderTasks();
+          showToast("Yeni görev başarıyla eklendi.", "success");
+        }
+
+        function toggleTask(id) {
+          const task = tasks.find((t) => t.id === id);
+          if (!task) return;
+
+          task.completed = !task.completed;
+
+          // If active task was completed, clear active or keep
+          if (task.completed && activeTaskId === id) {
+            const nextActive = tasks.find((t) => !t.completed);
+            setActiveTask(nextActive ? nextActive.id : null);
+          }
+
+          saveTasks();
+          renderTasks();
           updateStatsDisplay();
 
-          // Increment pomodoro count for active task if selected
-          if (activeTaskId) {
-            const activeTask = tasks.find(t => t.id === activeTaskId);
-            if (activeTask) {
-              activeTask.pomodoroCount = (activeTask.pomodoroCount || 0) + 1;
-              saveTasks();
-              renderTasks();
-              showToast(`Tebrikler! "${activeTask.title}" görevi için +1 odak tamamlandı! 🔥`, 'success', 5000);
+          if (task.completed) {
+            playChime(false);
+            showToast("Görev tamamlandı.", "success");
+          }
+        }
+
+        function deleteTask(id) {
+          const taskIndex = tasks.findIndex((t) => t.id === id);
+          if (taskIndex === -1) return;
+
+          const deletedTitle = tasks[taskIndex].title;
+          tasks.splice(taskIndex, 1);
+
+          if (activeTaskId === id) {
+            const nextActive = tasks.find((t) => !t.completed);
+            setActiveTask(nextActive ? nextActive.id : null);
+          }
+
+          saveTasks();
+          renderTasks();
+          updateStatsDisplay();
+          showToast(`"${deletedTitle}" silindi.`, "info");
+        }
+
+        function setActiveTask(id) {
+          activeTaskId = id;
+          try {
+            if (id) {
+              localStorage.setItem(STORAGE_KEYS.ACTIVE_TASK_ID, id);
             } else {
-              showToast('Harika! 25 dakikalık odak seansı tamamlandı. 👏', 'success', 5000);
-            }
-          } else {
-            showToast('Harika iş! 25 dakikalık odak seansını başarıyla tamamladın! 👏', 'success', 5000);
-          }
-
-          // Suggest break: Every 4 pomodoros long break, else short break
-          const nextMode = (stats.completedPomodoros % 4 === 0) ? 'long' : 'short';
-          setMode(nextMode);
-          showToast(`Şimdi mola zamanı! (${MODES[nextMode].label})`, 'info', 4000);
-
-        } else {
-          // Break finished
-          showToast(`${currentModeData.label} bitti. Yeniden odaklanmaya hazır mısın? 🚀`, 'info', 5000);
-          setMode('focus');
-        }
-      }
-
-      function skipTimer() {
-        pauseTimer();
-        if (currentMode === 'focus') {
-          setMode('short');
-          showToast('Kısa molaya geçildi.', 'info');
-        } else {
-          setMode('focus');
-          showToast('Odaklanma moduna dönüldü.', 'info');
-        }
-      }
-
-      // --- STATS UPDATE ---
-      function updateStatsDisplay() {
-        completedSessionsCount.textContent = stats.completedPomodoros;
-        totalFocusMinutes.textContent = `${stats.totalFocusMinutes} dk`;
-
-        const totalTasks = tasks.length;
-        const completedTasks = tasks.filter(t => t.completed).length;
-        taskRatioDisplay.textContent = `${completedTasks}/${totalTasks}`;
-        taskProgressBadge.textContent = `${completedTasks} / ${totalTasks}`;
-      }
-
-      // --- TASK MANAGEMENT LOGIC ---
-      function renderTasks() {
-        try {
-          taskListContainer.innerHTML = '';
-
-          let filteredTasks = tasks;
-          if (currentFilter === 'active') {
-            filteredTasks = tasks.filter(t => !t.completed);
-          } else if (currentFilter === 'completed') {
-            filteredTasks = tasks.filter(t => t.completed);
-          }
-
-          if (filteredTasks.length === 0) {
-            const emptyMessage =
-              currentFilter === 'active'
-                ? 'Harika! Aktif bekleyen görev yok.'
-                : currentFilter === 'completed'
-                ? 'Henüz tamamlanmış bir görev yok.'
-                : 'Henüz görev eklenmemiş. Yukarıdan yeni bir görev ekle!';
-
-            taskListContainer.innerHTML = `
-              <div class="flex flex-col items-center justify-center py-12 text-center text-zinc-400">
-                <div class="p-3.5 rounded-2xl bg-zinc-900 border border-vibe-border text-zinc-400 mb-3">
-                  <i data-lucide="inbox" class="w-6 h-6"></i>
-                </div>
-                <p class="text-xs sm:text-sm font-medium text-zinc-400">${emptyMessage}</p>
-                <p class="text-[11px] text-zinc-400 mt-1">Akışta kalmak için küçük adımlarla başla.</p>
-              </div>
-            `;
-            lucide.createIcons();
-            updateTaskCounters();
-            updateActiveTaskUI();
-            return;
-          }
-
-          filteredTasks.forEach(task => {
-            const isTaskActive = task.id === activeTaskId;
-            const taskEl = document.createElement('div');
-            taskEl.className = `group flex items-center justify-between gap-3 p-3 rounded-xl border transition-all duration-200 ${
-              isTaskActive
-                ? 'bg-blue-950/20 border-blue-500/40 shadow-sm shadow-blue-500/10'
-                : 'bg-zinc-950/40 hover:bg-zinc-900/60 border-vibe-border/70'
-            }`;
-
-            taskEl.innerHTML = `
-              <!-- Checkbox & Task Title -->
-              <div class="flex items-center gap-3 min-w-0 flex-1">
-                <button
-                  type="button"
-                  data-action="toggle"
-                  data-id="${task.id}"
-                  class="w-5 h-5 rounded-md border flex items-center justify-center transition-all duration-150 flex-shrink-0 ${
-                    task.completed
-                      ? 'bg-emerald-600 border-emerald-500 text-white'
-                      : 'border-zinc-700 bg-zinc-900 hover:border-zinc-500 text-transparent'
-                  }"
-                  title="${task.completed ? 'Tamamlanmadı olarak işaretle' : 'Tamamlandı olarak işaretle'}"
-                >
-                  <i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>
-                </button>
-
-                <div class="min-w-0 flex-1">
-                  <p class="text-sm truncate select-none transition-all duration-200 ${
-                    task.completed ? 'line-through text-zinc-400 font-normal' : 'text-zinc-200 font-medium'
-                  }">
-                    ${escapeHtml(task.title)}
-                  </p>
-                </div>
-              </div>
-
-              <!-- Badges & Action Buttons -->
-              <div class="flex items-center gap-1.5 flex-shrink-0">
-                ${
-                  (task.pomodoroCount || 0) > 0
-                    ? `<span class="flex items-center gap-1 text-[11px] font-mono px-2 py-0.5 rounded-full bg-blue-950/50 border border-blue-900/60 text-blue-300" title="${task.pomodoroCount} odak seansı tamamlandı">
-                        <i data-lucide="flame" class="w-3 h-3 text-blue-400"></i> ${task.pomodoroCount}
-                      </span>`
-                    : ''
-                }
-
-                <!-- Set as Active Focus Button -->
-                <button
-                  type="button"
-                  data-action="focus"
-                  data-id="${task.id}"
-                  class="p-1.5 rounded-lg border text-xs transition-all duration-150 ${
-                    isTaskActive
-                      ? 'bg-blue-600 border-blue-500 text-white shadow-sm shadow-blue-500/20'
-                      : 'opacity-0 group-hover:opacity-100 bg-zinc-900 border-zinc-700 text-zinc-400 hover:text-white hover:border-zinc-500'
-                  }"
-                  title="${isTaskActive ? 'Bu göreve odaklanılıyor' : 'Bu göreve odaklan'}"
-                >
-                  <i data-lucide="crosshair" class="w-3.5 h-3.5"></i>
-                </button>
-
-                <!-- Delete Button -->
-                <button
-                  type="button"
-                  data-action="delete"
-                  data-id="${task.id}"
-                  class="p-1.5 rounded-lg opacity-0 group-hover:opacity-100 text-zinc-400 hover:text-rose-400 hover:bg-rose-950/30 transition-all duration-150"
-                  title="Görevi Sil"
-                >
-                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                </button>
-              </div>
-            `;
-
-            taskListContainer.appendChild(taskEl);
-          });
-
-          lucide.createIcons();
-          updateTaskCounters();
-          updateActiveTaskUI();
-        } catch (err) {
-          console.error('Görev listesi çizim hatası:', err);
-        }
-      }
-
-      function escapeHtml(text) {
-        const div = document.createElement('div');
-        div.textContent = text;
-        return div.innerHTML;
-      }
-
-      function addTask(title) {
-        const trimmed = title.trim();
-        if (!trimmed) {
-          showToast('Lütfen geçerli bir görev başlığı yazın.', 'warning');
-          return;
-        }
-
-        const newTask = {
-          id: Date.now().toString(),
-          title: trimmed,
-          completed: false,
-          pomodoroCount: 0,
-          createdAt: Date.now()
-        };
-
-        tasks.unshift(newTask);
-
-        // If no active task, set this as active
-        if (!activeTaskId) {
-          setActiveTask(newTask.id);
-        }
-
-        saveTasks();
-        renderTasks();
-        showToast('Yeni görev başarıyla eklendi.', 'success');
-      }
-
-      function toggleTask(id) {
-        const task = tasks.find(t => t.id === id);
-        if (!task) return;
-
-        task.completed = !task.completed;
-
-        // If active task was completed, clear active or keep
-        if (task.completed && activeTaskId === id) {
-          const nextActive = tasks.find(t => !t.completed);
-          setActiveTask(nextActive ? nextActive.id : null);
-        }
-
-        saveTasks();
-        renderTasks();
-        updateStatsDisplay();
-
-        if (task.completed) {
-          playChime(false);
-          showToast('Görev tamamlandı! 🎉', 'success');
-        }
-      }
-
-      function deleteTask(id) {
-        const taskIndex = tasks.findIndex(t => t.id === id);
-        if (taskIndex === -1) return;
-
-        const deletedTitle = tasks[taskIndex].title;
-        tasks.splice(taskIndex, 1);
-
-        if (activeTaskId === id) {
-          const nextActive = tasks.find(t => !t.completed);
-          setActiveTask(nextActive ? nextActive.id : null);
-        }
-
-        saveTasks();
-        renderTasks();
-        updateStatsDisplay();
-        showToast(`"${deletedTitle}" silindi.`, 'info');
-      }
-
-      function setActiveTask(id) {
-        activeTaskId = id;
-        try {
-          if (id) {
-            localStorage.setItem(STORAGE_KEYS.ACTIVE_TASK_ID, id);
-          } else {
-            localStorage.removeItem(STORAGE_KEYS.ACTIVE_TASK_ID);
-          }
-        } catch (e) {
-          console.error('Aktif görev kaydedilemedi:', e);
-        }
-        updateActiveTaskUI();
-        renderTasks();
-      }
-
-      function updateActiveTaskUI() {
-        if (activeTaskId) {
-          const task = tasks.find(t => t.id === activeTaskId);
-          if (task) {
-            activeTaskTitle.textContent = task.title;
-            activeTaskBadge.classList.remove('opacity-40');
-            return;
-          }
-        }
-        activeTaskTitle.textContent = 'Genel Odak';
-        activeTaskBadge.classList.add('opacity-40');
-      }
-
-      function updateTaskCounters() {
-        const total = tasks.length;
-        const completed = tasks.filter(t => t.completed).length;
-        const active = total - completed;
-
-        taskProgressBadge.textContent = `${completed} / ${total}`;
-        activeCountText.textContent = `${active} aktif görev kaldı`;
-        updateStatsDisplay();
-      }
-
-      function clearCompletedTasks() {
-        const completedCount = tasks.filter(t => t.completed).length;
-        if (completedCount === 0) {
-          showToast('Temizlenecek tamamlanmış görev yok.', 'info');
-          return;
-        }
-
-        tasks = tasks.filter(t => !t.completed);
-        saveTasks();
-        renderTasks();
-        updateStatsDisplay();
-        showToast(`${completedCount} tamamlanmış görev temizlendi.`, 'info');
-      }
-
-      // --- EVENT HANDLERS & LISTENERS ---
-      function setupEventListeners() {
-        // Mode Buttons
-        modeButtons.forEach(btn => {
-          btn.addEventListener('click', () => {
-            const mode = btn.getAttribute('data-mode');
-            setMode(mode, false);
-          });
-        });
-
-        // Timer Controls
-        toggleTimerBtn.addEventListener('click', toggleTimer);
-        resetTimerBtn.addEventListener('click', resetTimer);
-        skipTimerBtn.addEventListener('click', skipTimer);
-
-        // Sound Toggle
-        soundToggleBtn.addEventListener('click', () => {
-          soundEnabled = !soundEnabled;
-          saveSettings();
-          updateSoundIcon();
-          showToast(soundEnabled ? 'Bildirim sesleri açıldı.' : 'Bildirim sesleri kapatıldı.', 'info');
-        });
-
-        // Test Sound Button
-        if (testSoundBtn) {
-          testSoundBtn.addEventListener('click', () => {
-            initAudio();
-            playChime(true);
-            showToast('Zil sesi test ediliyor... 🔔', 'info');
-          });
-        }
-
-        // Reset All Data
-        resetDataBtn.addEventListener('click', () => {
-          if (confirm('Tüm görevleri ve odaklanma istatistiklerini sıfırlamak istediğinize emin misiniz?')) {
-            try {
-              localStorage.removeItem(STORAGE_KEYS.TASKS);
-              localStorage.removeItem(STORAGE_KEYS.STATS);
               localStorage.removeItem(STORAGE_KEYS.ACTIVE_TASK_ID);
-              tasks = [];
-              activeTaskId = null;
-              stats = { completedPomodoros: 0, totalFocusMinutes: 0 };
-              resetTimer();
-              renderTasks();
-              updateStatsDisplay();
-              showToast('Tüm veriler başarıyla sıfırlandı.', 'warning');
-            } catch (err) {
-              console.error('Veri sıfırlama hatası:', err);
-              showToast('Veriler sıfırlanırken bir hata oluştu.', 'error');
             }
+          } catch (e) {
+            console.error("Aktif görev kaydedilemedi:", e);
           }
-        });
+          updateActiveTaskUI();
+          renderTasks();
+        }
 
-        // Add Task Form Submit
-        addTaskForm.addEventListener('submit', (e) => {
-          e.preventDefault();
-          addTask(taskInput.value);
-          taskInput.value = '';
-          taskInput.focus();
-        });
+        function updateActiveTaskUI() {
+          activeTaskTitle.textContent =
+            tasks.find((t) => t.id === activeTaskId)?.title || "Genel odak";
+          activeTaskTitle.title = activeTaskTitle.textContent;
+        }
+        function updateTaskCounters() {
+          const total = tasks.length;
+          const completed = tasks.filter((t) => t.completed).length;
+          const active = total - completed;
 
-        // Task Item Event Delegation (toggle, delete, focus)
-        taskListContainer.addEventListener('click', (e) => {
-          const btn = e.target.closest('button[data-action]');
-          if (!btn) return;
+          taskProgressBadge.textContent = `${completed} / ${total}`;
+          activeCountText.textContent = `${active} aktif görev kaldı`;
+          updateStatsDisplay();
+        }
 
-          const action = btn.getAttribute('data-action');
-          const id = btn.getAttribute('data-id');
-
-          if (action === 'toggle') {
-            toggleTask(id);
-          } else if (action === 'delete') {
-            deleteTask(id);
-          } else if (action === 'focus') {
-            setActiveTask(id === activeTaskId ? null : id);
-            showToast(id === activeTaskId ? 'Görev odaklanması kaldırıldı.' : 'Seçilen göreve odaklanılıyor!', 'info');
-          }
-        });
-
-        // Filter Buttons
-        filterButtons.forEach(btn => {
-          btn.addEventListener('click', () => {
-            currentFilter = btn.getAttribute('data-filter');
-            filterButtons.forEach(b => {
-              if (b.getAttribute('data-filter') === currentFilter) {
-                b.className = 'task-filter-btn flex-1 py-1.5 text-xs font-medium rounded-lg text-white bg-zinc-800 shadow-sm transition-all duration-150';
-              } else {
-                b.className = 'task-filter-btn flex-1 py-1.5 text-xs font-medium rounded-lg text-zinc-400 hover:text-zinc-200 transition-all duration-150';
-              }
-            });
-            renderTasks();
-          });
-        });
-
-        // Clear Completed Tasks
-        clearCompletedBtn.addEventListener('click', clearCompletedTasks);
-
-        // Global Keyboard Shortcuts
-        window.addEventListener('keydown', (e) => {
-          // If typing in input, don't trigger shortcuts
-          if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
+        function clearCompletedTasks() {
+          const completedCount = tasks.filter((t) => t.completed).length;
+          if (completedCount === 0) {
+            showToast("Temizlenecek tamamlanmış görev yok.", "info");
             return;
           }
 
-          // Space: Start/Pause
-          if (e.code === 'Space') {
-            e.preventDefault();
-            toggleTimer();
+          tasks = tasks.filter((t) => !t.completed);
+          saveTasks();
+          renderTasks();
+          updateStatsDisplay();
+          showToast(`${completedCount} tamamlanmış görev temizlendi.`, "info");
+        }
+
+        // --- EVENT HANDLERS & LISTENERS ---
+        function setupEventListeners() {
+          // Mode Buttons
+          modeButtons.forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const mode = btn.getAttribute("data-mode");
+              setMode(mode, false);
+            });
+          });
+
+          // Timer Controls
+          toggleTimerBtn.addEventListener("click", toggleTimer);
+          resetTimerBtn.addEventListener("click", resetTimer);
+          skipTimerBtn.addEventListener("click", skipTimer);
+
+          // Sound Toggle
+          soundToggleBtn.addEventListener("click", () => {
+            soundEnabled = !soundEnabled;
+            saveSettings();
+            updateSoundIcon();
+            showToast(
+              soundEnabled
+                ? "Bildirim sesleri açıldı."
+                : "Bildirim sesleri kapatıldı.",
+              "info",
+            );
+          });
+
+          // Test Sound Button
+          if (testSoundBtn) {
+            testSoundBtn.addEventListener("click", () => {
+              initAudio();
+              playChime(true);
+              showToast("Zil çalıyor.", "info");
+            });
           }
 
-          // Alt + R: Reset
-          if (e.altKey && (e.key === 'r' || e.key === 'R')) {
+          // Reset All Data
+          resetDataBtn.addEventListener("click", () => {
+            if (
+              confirm(
+                "Tüm görevleri ve odaklanma istatistiklerini sıfırlamak istediğinize emin misiniz?",
+              )
+            ) {
+              try {
+                localStorage.setItem(STORAGE_KEYS.TASKS, "[]");
+                localStorage.removeItem(STORAGE_KEYS.STATS);
+                localStorage.removeItem(STORAGE_KEYS.ACTIVE_TASK_ID);
+                tasks = [];
+                activeTaskId = null;
+                stats = { completedPomodoros: 0, totalFocusMinutes: 0 };
+                setMode("focus");
+                renderTasks();
+                updateStatsDisplay();
+                showToast("Tüm veriler başarıyla sıfırlandı.", "warning");
+              } catch (err) {
+                console.error("Veri sıfırlama hatası:", err);
+                showToast("Veriler sıfırlanırken bir hata oluştu.", "error");
+              }
+            }
+          });
+
+          // Add Task Form Submit
+          addTaskForm.addEventListener("submit", (e) => {
             e.preventDefault();
-            resetTimer();
-          }
-        });
-      }
+            addTask(taskInput.value);
+            taskInput.value = "";
+            taskInput.focus();
+          });
 
-      function updateSoundIcon() {
-        soundIcon.setAttribute('data-lucide', soundEnabled ? 'volume-2' : 'volume-x');
-        soundToggleBtn.setAttribute('title', soundEnabled ? 'Sesi Kapat' : 'Sesi Aç');
-        lucide.createIcons();
-      }
+          // Task Item Event Delegation (toggle, delete, focus)
+          taskListContainer.addEventListener("click", (e) => {
+            const btn = e.target.closest("button[data-action]");
+            if (!btn) return;
 
-      // --- INITIALIZATION ---
-      function init() {
+            const action = btn.getAttribute("data-action");
+            const id = btn.getAttribute("data-id");
+            const index = [...taskListContainer.children].indexOf(
+              btn.parentElement,
+            );
+
+            if (action === "toggle") {
+              toggleTask(id);
+            } else if (action === "delete") {
+              deleteTask(id);
+            } else if (action === "focus") {
+              setActiveTask(id === activeTaskId ? null : id);
+              showToast(
+                id === activeTaskId ? "Görev seçildi." : "Seçim kaldırıldı.",
+              );
+            }
+
+            const rows = taskListContainer.children;
+            const row = rows[Math.min(index, rows.length - 1)];
+            (
+              row?.querySelector('[data-action="' + action + '"]') ||
+              row?.querySelector("button") ||
+              taskInput
+            ).focus({ preventScroll: true });
+          });
+          filterButtons.forEach(
+            (b) =>
+              (b.onclick = () => {
+                currentFilter = b.dataset.filter;
+                renderTasks();
+              }),
+          );
+          clearCompletedBtn.onclick = clearCompletedTasks;
+          window.addEventListener("keydown", (e) => {
+            if (e.target.closest("input,dialog") || e.repeat) return;
+            if (e.code === "Space" && !e.target.closest("button")) {
+              e.preventDefault();
+              toggleTimer();
+            }
+            if (e.altKey && e.code === "KeyR") {
+              e.preventDefault();
+              resetTimer();
+            }
+          });
+        }
+        function updateSoundIcon() {
+          soundToggleBtn.textContent = soundEnabled ? "Açık" : "Kapalı";
+          soundToggleBtn.setAttribute("aria-checked", soundEnabled);
+          testSoundBtn.disabled = !soundEnabled;
+        }
         loadData();
+        applyTheme();
         setupEventListeners();
         updateSoundIcon();
-        setMode('focus', false);
+        setMode("focus");
         renderTasks();
-        updateStatsDisplay();
-        lucide.createIcons();
-      }
-
-      // Start application when DOM is ready
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', init);
-      } else {
-        init();
-      }
-    })();
-  </script>
-</body>
+      })();
+    </script>
+  </body>
 </html>

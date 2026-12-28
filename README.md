@@ -1,23 +1,15 @@
 # ⚡ Vibe Pomodoro & Daily Task Tracker
 
-Modern, ultra şık ve karanlık temalı tek sayfalık Pomodoro zamanlayıcısı ve günlük görev takipçisi mikro-web uygulaması.
+Vibe, odak seanslarını ve günlük görevleri aynı ekranda yönetmenizi sağlayan tek sayfalık bir Pomodoro uygulamasıdır. Kömür siyahı ve kırık beyaz temalar arasında geçiş yapabilirsiniz.
 
----
-
-## 🌟 Proje Açıklaması
-
-**Vibe Pomodoro**, derin odaklanma (*Deep Work / Flow State*) seanslarınızı en üst düzeye çıkarmak için tasarlanmış minimalist ve estetik bir mikro-uygulamadır. Pomodoro tekniği (25dk Odaklanma, 5dk Kısa Mola, 15dk Uzun Mola) ile günlük yapılacaklar listenizi kusursuz bir uyum içinde birleştirir.
-
-Tüm veriler tarayıcınızın `LocalStorage` alanında güvenle saklanır, sunucu bağımlılığı yoktur ve harici ses dosyalarına ihtiyaç duymadan **Web Audio API** ile doğal ses sentezlemesi sunar.
-
----
+Görevler, seçili görev, istatistikler ve tercihler tarayıcının LocalStorage alanında saklanır. Önceki kayıtlarınıza erişmek için aynı tarayıcı profilini ve adresi kullanın. Sayfayı yenilemek çalışan sayacı sıfırlar.
 
 ## 🚀 Özellikler
 
 - ⏱️ **Pomodoro Zamanlayıcı:**
-  - **25 dk** Odaklanma Modu (Elektrik Mavisi Aurası)
-  - **5 dk** Kısa Mola Modu (Zümrüt Yeşili Aurası)
-  - **15 dk** Uzun Mola Modu (Mor/Lavanta Aurası)
+  - **25 dk** Odaklanma Modu
+  - **5 dk** Kısa Mola Modu
+  - **15 dk** Uzun Mola Modu
   - SVG tabanlı yumuşak dairesel ilerleme halkası (*Circular Progress Ring*)
   - Dinamik sekme başlığı bildirimi (Kalan süre ve mod gösterimi)
 - 📋 **Günlük Görev Takipçisi (Daily Task Tracker):**
@@ -27,7 +19,7 @@ Tüm veriler tarayıcınızın `LocalStorage` alanında güvenle saklanır, sunu
   - Tamamlanan tüm görevleri tek tıkla temizleme
 - 🔔 **Ses ve Bildirimler:**
   - **Web Audio API** ile sentezlenen dinlendirici akustik zil sesi (Harici MP3 yüklemesi gerektirmez, CORS hatası vermez)
-  - Şık cam efektli (*Glassmorphic*) Toast bildirim sistemi
+  - Ekran içi durum bildirimleri
   - Ses açma / kapama ve anlık zil deneme özelliği
 - 📊 **Verimlilik İstatistikleri:**
   - Tamamlanan Pomodoro seans sayısı
@@ -45,9 +37,8 @@ Tüm veriler tarayıcınızın `LocalStorage` alanında güvenle saklanır, sunu
 ## 🛠️ Kullanılan Teknolojiler
 
 - **HTML5:** Anlamsal, temiz ve erişilebilir işaretleme
-- **Tailwind CSS (CDN):** Modern Dark Aesthetic (`#09090b`, `#18181b`, `#27272a`), cam efekti ve responsive ızgara mimarisi
-- **Vanilla JavaScript (ES6+):** Sıfır kütüphane bağımlılığı ile saf, modüler ve yüksek performanslı betik
-- **Lucide Icons:** Vektörel ve minimalist ikon seti
+- **CSS:** Tema değişkenleri ve duyarlı yerleşim
+- **Vanilla JavaScript ve SVG:** Zamanlayıcı, ilerleme kadranı ve görev yönetimi
 - **Web Audio API:** Tarayıcı içi harmonik ton sentezleme (Oscillator & Gain Envelopes)
 - **Browser LocalStorage API:** Çevrimdışı ve güvenli yerel veri kalıcılığı
 
